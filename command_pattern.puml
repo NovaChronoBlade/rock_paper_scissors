@@ -1,0 +1,78 @@
+@startuml Command Pattern - Piedra Papel Tijeras
+
+' Patrón Command aplicado al juego
+' Cada acción del usuario es encapsulada en un comando
+' Esto desacopla la lógica de la interfaz
+
+abstract class Command {
+    +{abstract} execute(): void
+}
+
+class ChooseMoveCommand {
+    -game: Game
+    -move: str
+    +__init__(game: Game, move: str)
+    +execute(): void
+}
+
+class RestartGameCommand {
+    -game: Game
+    +__init__(game: Game)
+    +execute(): void
+}
+
+class ExitGameCommand {
+    -game: Game
+    +__init__(game: Game)
+    +execute(): void
+}
+
+class Game {
+    -player_choice: str
+    -computer_choice: str
+    -player_score: int
+    -computer_score: int
+    +player_move(move: str): void
+    +restart(): void
+    +exit(): void
+    +handle_mouse_button(pos): void
+}
+
+Command <|-- ChooseMoveCommand
+Command <|-- RestartGameCommand
+Command <|-- ExitGameCommand
+
+ChooseMoveCommand --> Game : ejecuta player_move()
+RestartGameCommand --> Game : ejecuta restart()
+ExitGameCommand --> Game : ejecuta exit()
+
+note right of ChooseMoveCommand
+  Encapsula la acción de elegir
+  piedra, papel o tijeras.
+  
+  Ejecuta game.player_move(move)
+end note
+
+note right of RestartGameCommand
+  Encapsula la acción de
+  reiniciar el juego completo.
+  
+  Ejecuta game.restart()
+end note
+
+note right of ExitGameCommand
+  Encapsula la acción de
+  salir del juego.
+  
+  Ejecuta game.exit()
+end note
+
+note top of Game
+  Receptor de comandos.
+  
+  handle_mouse_button() crea
+  y ejecuta comandos según
+  el botón clickeado.
+end note
+
+@enduml

@@ -1,0 +1,68 @@
+@startuml Chain of Responsibility - Piedra Papel Tijeras
+
+' Patrón Chain of Responsibility aplicado al juego
+' Cada handler verifica si puede procesar la solicitud
+' Si no puede, la pasa al siguiente handler en la cadena
+
+class Handler {
+    -next_handler: Handler
+    +__init__(next_handler: Handler)
+    +handle(player: str, computer: str): str
+}
+
+class PiedraHandler {
+    +handle(player: str, computer: str): str
+}
+
+class PapelHandler {
+    +handle(player: str, computer: str): str
+}
+
+class TijerasHandler {
+    +handle(player: str, computer: str): str
+}
+
+class Game {
+    -chain: Handler
+    +build_chain(): Handler
+}
+
+Handler <|-- PiedraHandler
+Handler <|-- PapelHandler
+Handler <|-- TijerasHandler
+
+PiedraHandler -> PapelHandler : next_handler
+PapelHandler -> TijerasHandler : next_handler
+
+Game --> Handler : usa
+
+note right of PiedraHandler
+  Maneja jugadas de "piedra":
+  - Gana contra tijeras
+  - Pierde contra papel
+  - Pasa al siguiente si no aplica
+end note
+
+note right of PapelHandler
+  Maneja jugadas de "papel":
+  - Gana contra piedra
+  - Pierde contra tijeras
+  - Pasa al siguiente si no aplica
+end note
+
+note right of TijerasHandler
+  Maneja jugadas de "tijeras":
+  - Gana contra papel
+  - Pierde contra piedra
+  - Retorna "Empate" si es igual
+end note
+
+note top of Game
+  Construye la cadena:
+  piedra -> papel -> tijeras
+  
+  Usa chain.handle() para
+  determinar el resultado
+end note
+
+@enduml
